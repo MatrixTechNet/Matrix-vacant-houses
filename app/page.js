@@ -2,7 +2,6 @@
 import { useState, useEffect } from 'react';
 import { supabase } from '../supabase';
 
-// Shrinks large smartphone photos to ~150KB in the browser before uploading
 async function compressImage(file) {
   return new Promise((resolve) => {
     const img = new Image();
@@ -35,7 +34,6 @@ export default function Home() {
   const [loading, setLoading] = useState(false);
   const [showPostForm, setShowPostForm] = useState(false);
 
-  // Form states
   const [title, setTitle] = useState('');
   const [location, setLocation] = useState('');
   const [houseType, setHouseType] = useState('Bedsitter');
@@ -62,7 +60,6 @@ export default function Home() {
     e.preventDefault();
     setLoading(true);
 
-    // Format Kenyan numbers like 0712... or 0112... to 254712... automatically
     let cleanPhone = phone.replace(/\s+/g, '').replace('+', '');
     if (cleanPhone.startsWith('0')) {
       cleanPhone = '254' + cleanPhone.slice(1);
@@ -70,7 +67,6 @@ export default function Home() {
 
     let imageUrl = '';
 
-    // 1. Compress & upload photo if selected
     if (file) {
       const compressedFile = await compressImage(file);
       const fileName = `${Date.now()}-${compressedFile.name}`;
@@ -86,7 +82,6 @@ export default function Home() {
       }
     }
 
-    // 2. Save house details to database
     const { error } = await supabase.from('listings').insert([
       {
         title,
@@ -119,7 +114,7 @@ export default function Home() {
     if (!enteredPin) return;
 
     if (enteredPin !== house.owner_pin) {
-      alert('Wrong PIN! Only the landlord who posted this house can mark it as occupied.');
+      alert('Wrong PIN! Only the landlord who posted this house can remove it.');
       return;
     }
 
@@ -144,54 +139,50 @@ export default function Home() {
     return matchesSearch && matchesType;
   });
 
-  // High-resolution modern residential apartments background
-  const heroBgImage =
-    'https://unsplash.com';
+  const heroBg = ['https://unsplash.com', 'photo-1545324418-cc1a3fa10c00?auto=format&fit=crop&w=1600&q=80'].join('/');
 
   return (
     <main className="min-h-screen bg-slate-100 text-slate-800">
-      {/* HERO SECTION WITH RENTAL HOUSES BACKGROUND */}
+      {/* HERO BANNER WITH RENTAL APARTMENTS BACKGROUND */}
       <div
-        className="relative bg-cover bg-center"
-        style={{ backgroundImage: `url(${heroBgImage})` }}
+        className="bg-cover bg-center"
+        style={{ backgroundImage: `url(${heroBg})` }}
       >
         <div className="bg-gradient-to-b from-slate-900/80 via-slate-900/70 to-slate-900/85">
-          {/* Top Navbar */}
           <nav className="max-w-6xl mx-auto px-4 py-5 flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <span className="bg-emerald-500 text-white font-extrabold px-2.5 py-1 rounded-lg text-lg shadow">
+              <span className="bg-emerald-500 text-white font-extrabold px-2.5 py-1 rounded-lg text-lg">
                 VH
               </span>
-              <span className="text-white font-bold text-xl tracking-tight">
+              <span className="text-white font-bold text-xl">
                 Vacant Houses Finder
               </span>
             </div>
 
             <button
               onClick={() => setShowPostForm(!showPostForm)}
-              className="bg-emerald-500 hover:bg-emerald-600 text-white font-semibold px-4 py-2.5 rounded-xl shadow-lg transition cursor-pointer"
+              className="bg-emerald-500 hover:bg-emerald-600 text-white font-semibold px-4 py-2.5 rounded-xl shadow-lg cursor-pointer"
             >
               {showPostForm ? '✕ Close Form' : '+ Post a Vacant House'}
             </button>
           </nav>
 
-          {/* Hero Headline & Search Bar */}
           <div className="max-w-4xl mx-auto px-4 pt-10 pb-16 text-center">
-            <span className="inline-block bg-white/15 backdrop-blur-sm text-emerald-300 text-xs font-semibold uppercase tracking-wider px-3 py-1 rounded-full mb-4 border border-white/20">
+            <span className="inline-block bg-white/15 text-emerald-300 text-xs font-semibold uppercase tracking-wider px-3 py-1 rounded-full mb-4">
               Direct From Landlords & Caretakers • Zero Agent Fees
             </span>
-            <h1 className="text-3xl md:text-5xl font-extrabold text-white leading-tight mb-4">
+            <h1 className="text-3xl md:text-5xl font-extrabold text-white mb-4">
               Find Your Next Home Without the Stress
             </h1>
             <p className="text-slate-200 text-base md:text-lg max-w-2xl mx-auto mb-8">
-              Browse verified vacant single rooms, bedsitters, and apartments—and chat directly with the landlord on WhatsApp.
+              Browse vacant single rooms, bedsitters, and 1 to 4 bedroom apartments—and chat directly on WhatsApp.
             </p>
 
-            {/* Floating Glass Search & Filter Box */}
-            <div className="bg-white/95 backdrop-blur-md p-3 rounded-2xl shadow-2xl flex flex-col md:flex-row gap-3">
+            {/* SEARCH & FILTER BAR */}
+            <div className="bg-white p-3 rounded-2xl shadow-2xl flex flex-col md:flex-row gap-3">
               <input
                 type="text"
-                placeholder="Search estate, town, or landmark (e.g. South B, Kilimani, Westlands)..."
+                placeholder="Search estate, town, or title (e.g. South B, Kilimani)..."
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 className="flex-1 bg-slate-50 border border-slate-200 p-3.5 rounded-xl text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500"
@@ -214,48 +205,172 @@ export default function Home() {
         </div>
       </div>
 
-      {/* MAIN CONTENT AREA */}
+      {/* MAIN CONTENT */}
       <div className="max-w-6xl mx-auto px-4 py-10">
-        {/* COLLAPSIBLE POST A HOUSE FORM */}
         {showPostForm && (
           <form
             onSubmit={handleSubmit}
             className="bg-white border border-slate-200 p-6 md:p-8 rounded-2xl shadow-xl mb-10 grid grid-cols-1 md:grid-cols-2 gap-4"
           >
-            <div className="md:col-span-2 border-b pb-3 mb-1 flex justify-between items-center">
-              <div>
-                <h2 className="text-2xl font-bold text-slate-800">List a Vacant House</h2>
-                <p className="text-sm text-slate-500">Fill in the details below so house hunters can reach you directly.</p>
-              </div>
+            <div className="md:col-span-2 border-b pb-3">
+              <h2 className="text-2xl font-bold text-slate-800">List a Vacant House</h2>
+              <p className="text-sm text-slate-500">Post your vacant house so tenants can contact you directly.</p>
             </div>
 
-            <div>
-              <label className="block text-xs font-semibold uppercase text-slate-500 mb-1">House Title</label>
+            <input
+              type="text"
+              placeholder="House Title (e.g., Modern 3 Bedroom Apartment)"
+              value={title}
+              onChange={(e) => setTitle(e.target.value)}
+              required
+              className="border border-slate-300 p-3 rounded-xl"
+            />
+            <input
+              type="text"
+              placeholder="Location / Estate (e.g., South B, Westlands)"
+              value={location}
+              onChange={(e) => setLocation(e.target.value)}
+              required
+              className="border border-slate-300 p-3 rounded-xl"
+            />
+            <select
+              value={houseType}
+              onChange={(e) => setHouseType(e.target.value)}
+              className="border border-slate-300 p-3 rounded-xl bg-white"
+            >
+              <option value="Single Room">Single Room</option>
+              <option value="Bedsitter">Bedsitter</option>
+              <option value="1 Bedroom">1 Bedroom</option>
+              <option value="2 Bedroom">2 Bedroom</option>
+              <option value="3 Bedroom">3 Bedroom</option>
+              <option value="4 Bedroom">4 Bedroom</option>
+            </select>
+            <input
+              type="number"
+              placeholder="Monthly Rent (KES)"
+              value={rent}
+              onChange={(e) => setRent(e.target.value)}
+              required
+              className="border border-slate-300 p-3 rounded-xl"
+            />
+            <input
+              type="text"
+              placeholder="WhatsApp Phone (e.g., 0712345678)"
+              value={phone}
+              onChange={(e) => setPhone(e.target.value)}
+              required
+              className="border border-slate-300 p-3 rounded-xl"
+            />
+            <input
+              type="text"
+              maxLength={4}
+              placeholder="4-Digit Landlord PIN (to remove later)"
+              value={pin}
+              onChange={(e) => setPin(e.target.value)}
+              required
+              className="border border-slate-300 p-3 rounded-xl"
+            /><div className="md:col-span-2">
+              <label className="block text-sm text-slate-600 mb-1">
+                Upload House Photo (auto-compressed):
+              </label>
               <input
-                type="text"
-                placeholder="e.g., Spacious Modern 3 Bedroom Apartment"
-                value={title}
-                onChange={(e) => setTitle(e.target.value)}
-                required
-                className="w-full border border-slate-300 p-3 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:outline-none"
+                type="file"
+                accept="image/*"
+                onChange={(e) => setFile(e.target.files[0])}
+                className="w-full border border-slate-300 p-2.5 rounded-xl bg-slate-50"
               />
             </div>
 
-            <div>
-              <label className="block text-xs font-semibold uppercase text-slate-500 mb-1">Location / Estate</label>
-              <input
-                type="text"
-                placeholder="e.g., South B, South C, Kileleshwa"
-                value={location}
-                onChange={(e) => setLocation(e.target.value)}
-                required
-                className="w-full border border-slate-300 p-3 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:outline-none"
-              />
-            </div>
+            <button
+              type="submit"
+              disabled={loading}
+              className="bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3.5 px-6 rounded-xl md:col-span-2 cursor-pointer"
+            >
+              {loading ? 'Compressing & Publishing...' : 'Publish Vacant House'}
+            </button>
+          </form>
+        )}
 
-            <div>
-              <label className="block text-xs font-semibold uppercase text-slate-500 mb-1">House Type</label>
-              <select
-                value={houseType}
-                onChange={(e) => setHouseType(e.target.value)}
-   
+        <h2 className="text-2xl font-bold text-slate-800 mb-6">
+          Available Vacant Houses ({filteredListings.length})
+        </h2>
+
+        {filteredListings.length === 0 ? (
+          <div className="bg-white rounded-2xl p-12 text-center shadow-sm border border-slate-200">
+            <p className="text-lg font-semibold text-slate-700 mb-2">
+              No vacant houses match your filter yet
+            </p>
+            <p className="text-slate-500 text-sm mb-5">
+              Clear your search or post the first vacant house.
+            </p>
+            <button
+              onClick={() => setShowPostForm(true)}
+              className="bg-emerald-600 text-white font-semibold px-5 py-2.5 rounded-xl cursor-pointer"
+            >
+              + Post a Vacant House
+            </button>
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-7">
+            {filteredListings.map((house) => {
+              const waText = encodeURIComponent(
+                `Hi, I saw your vacant ${house.house_type} in ${house.location} on Vacant Houses Finder. Is it still available?`
+              );
+              const waLink = ['https://wa.me', house.phone].join('/') + `?text=${waText}`;
+
+              return (
+                <div
+                  key={house.id}
+                  className="bg-white rounded-2xl shadow-md overflow-hidden border border-slate-100 flex flex-col"
+                >
+                  {house.image_url ? (
+                    <div
+                      className="h-52 w-full bg-cover bg-center"
+                      style={{ backgroundImage: `url(${house.image_url})` }}
+                    />
+                  ) : (
+                    <div className="h-52 w-full bg-slate-200 flex items-center justify-center text-slate-500 text-sm">
+                      No Photo Uploaded
+                    </div>
+                  )}
+
+                  <div className="p-5 flex-1 flex flex-col justify-between">
+                    <div>
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-xs font-bold uppercase bg-emerald-100 text-emerald-800 px-2.5 py-1 rounded-full">
+                          {house.house_type}
+                        </span>
+                        <span className="text-emerald-700 font-extrabold text-base">
+                          KES {house.rent.toLocaleString()}/mo
+                        </span>
+                      </div>
+                      <h3 className="text-lg font-bold text-slate-900 mt-3">{house.title}</h3>
+                      <p className="text-slate-500 text-sm mt-1">📍 {house.location}</p>
+                    </div>
+
+                    <div className="mt-5 pt-4 border-t border-slate-100 flex flex-col gap-2">
+                      <a
+                        href={waLink}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="block text-center bg-emerald-600 hover:bg-emerald-700 text-white py-2.5 rounded-xl font-semibold"
+                      >
+                        Chat on WhatsApp
+                      </a>
+                      <button
+                        onClick={() => handleMarkOccupied(house)}
+                        className="text-xs text-slate-400 hover:text-red-600 py-1 cursor-pointer"
+                      >
+                        Mark as Occupied / Remove
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        )}
+      </div>
+    </main>
+  );
+}
