@@ -27,12 +27,19 @@ async function compressImage(file) {
   });
 }
 
+const HERO_SLIDES = [
+  ['https://unsplash.com', 'photo-1545324418-cc1a3fa10c00?auto=format&fit=crop&w=1600&q=80'].join('/'),
+  ['https://unsplash.com', 'photo-1560448204-e02f11c3d0e2?auto=format&fit=crop&w=1600&q=80'].join('/'),
+  ['https://unsplash.com', 'photo-1512917774080-9991f1c4c750?auto=format&fit=crop&w=1600&q=80'].join('/'),
+  ['https://unsplash.com', 'photo-1600596542815-ffad4c1539a9?auto=format&fit=crop&w=1600&q=80'].join('/'),
+];
 export default function Home() {
   const [listings, setListings] = useState([]);
   const [search, setSearch] = useState('');
   const [typeFilter, setTypeFilter] = useState('All');
   const [loading, setLoading] = useState(false);
   const [showPostForm, setShowPostForm] = useState(false);
+  const [slideIndex, setSlideIndex] = useState(0);
 
   const [title, setTitle] = useState('');
   const [location, setLocation] = useState('');
@@ -44,6 +51,14 @@ export default function Home() {
 
   useEffect(() => {
     fetchListings();
+  }, []);
+
+  // Auto-advance hero slideshow every 5 seconds
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setSlideIndex((prev) => (prev + 1) % HERO_SLIDES.length);
+    }, 5000);
+    return () => clearInterval(timer);
   }, []);
 
   async function fetchListings() {
@@ -139,19 +154,27 @@ export default function Home() {
     return matchesSearch && matchesType;
   });
 
-  const heroBg = ['https://unsplash.com', 'photo-1545324418-cc1a3fa10c00?auto=format&fit=crop&w=1600&q=80'].join('/');
-
   return (
     <main className="min-h-screen bg-slate-100 text-slate-800">
-      {/* HERO BANNER WITH RENTAL APARTMENTS BACKGROUND */}
-      <div
-        className="bg-cover bg-center"
-        style={{ backgroundImage: `url(${heroBg})` }}
-      >
-        <div className="bg-gradient-to-b from-slate-900/80 via-slate-900/70 to-slate-900/85">
+      {/* HERO SLIDESHOW SECTION */}
+      <div className="relative overflow-hidden bg-slate-900">
+        {/* Background Slideshow Images */}
+        {HERO_SLIDES.map((src, idx) => (
+          <img
+            key={src}
+            src={src}
+            alt="Modern rental house"
+            className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-1000 ${
+              idx === slideIndex ? 'opacity-100' : 'opacity-0'
+            }`}
+          />
+        ))}
+
+        {/* Dark Gradient Overlay */}
+        <div className="relative z-10 bg-gradient-to-b from-slate-900/75 via-slate-900/60 to-slate-900/80">
           <nav className="max-w-6xl mx-auto px-4 py-5 flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <span className="bg-emerald-500 text-white font-extrabold px-2.5 py-1 rounded-lg text-lg">
+              <span className="bg-emerald-500 text-white font-extrabold px-2.5 py-1 rounded-lg text-lg shadow">
                 VH
               </span>
               <span className="text-white font-bold text-xl">
@@ -167,8 +190,8 @@ export default function Home() {
             </button>
           </nav>
 
-          <div className="max-w-4xl mx-auto px-4 pt-10 pb-16 text-center">
-            <span className="inline-block bg-white/15 text-emerald-300 text-xs font-semibold uppercase tracking-wider px-3 py-1 rounded-full mb-4">
+          <div className="max-w-4xl mx-auto px-4 pt-10 pb-14 text-center">
+            <span className="inline-block bg-white/15 backdrop-blur-sm text-emerald-300 text-xs font-semibold uppercase tracking-wider px-3 py-1 rounded-full mb-4">
               Direct From Landlords & Caretakers • Zero Agent Fees
             </span>
             <h1 className="text-3xl md:text-5xl font-extrabold text-white mb-4">
@@ -179,7 +202,7 @@ export default function Home() {
             </p>
 
             {/* SEARCH & FILTER BAR */}
-            <div className="bg-white p-3 rounded-2xl shadow-2xl flex flex-col md:flex-row gap-3">
+            <div className="bg-white/95 backdrop-blur-md p-3 rounded-2xl shadow-2xl flex flex-col md:flex-row gap-3">
               <input
                 type="text"
                 placeholder="Search estate, town, or title (e.g. South B, Kilimani)..."
@@ -200,6 +223,20 @@ export default function Home() {
                 <option value="3 Bedroom">3 Bedroom</option>
                 <option value="4 Bedroom">4 Bedroom</option>
               </select>
+            </div>
+
+            {/* Slideshow Dots */}
+            <div className="flex justify-center gap-2 mt-6">
+              {HERO_SLIDES.map((_, idx) => (
+                <button
+                  key={idx}
+                  onClick={() => setSlideIndex(idx)}
+                  aria-label={`Slide ${idx + 1}`}
+                  className={`h-2.5 rounded-full transition-all cursor-pointer ${
+                    idx === slideIndex ? 'w-7 bg-emerald-400' : 'w-2.5 bg-white/50 hover:bg-white/80'
+                  }`}
+                />
+              ))}
             </div>
           </div>
         </div>
@@ -269,10 +306,9 @@ export default function Home() {
               onChange={(e) => setPin(e.target.value)}
               required
               className="border border-slate-300 p-3 rounded-xl"
-            /><div className="md:col-span-2">
-              <label className="block text-sm text-slate-600 mb-1">
-                Upload House Photo (auto-compressed):
-              </label>
+            />
+            <div className="md:col-span-2">
+              <p className="text-xs text-slate-500 mb-1">Upload House Photo (auto-compressed):</p>
               <input
                 type="file"
                 accept="image/*"
@@ -280,11 +316,10 @@ export default function Home() {
                 className="w-full border border-slate-300 p-2.5 rounded-xl bg-slate-50"
               />
             </div>
-
             <button
               type="submit"
               disabled={loading}
-              className="bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3.5 px-6 rounded-xl md:col-span-2 cursor-pointer"
+              className="bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 rounded-xl md:col-span-2 cursor-pointer"
             >
               {loading ? 'Compressing & Publishing...' : 'Publish Vacant House'}
             </button>
@@ -296,13 +331,9 @@ export default function Home() {
         </h2>
 
         {filteredListings.length === 0 ? (
-          <div className="bg-white rounded-2xl p-12 text-center shadow-sm border border-slate-200">
-            <p className="text-lg font-semibold text-slate-700 mb-2">
-              No vacant houses match your filter yet
-            </p>
-            <p className="text-slate-500 text-sm mb-5">
-              Clear your search or post the first vacant house.
-            </p>
+          <div className="bg-white rounded-2xl p-12 text-center border border-slate-200">
+            <p className="text-lg font-semibold text-slate-700 mb-2">No vacant houses match your filter yet</p>
+            <p className="text-sm text-slate-500 mb-4">Clear your search or post the first vacant house.</p>
             <button
               onClick={() => setShowPostForm(true)}
               className="bg-emerald-600 text-white font-semibold px-5 py-2.5 rounded-xl cursor-pointer"
@@ -311,7 +342,7 @@ export default function Home() {
             </button>
           </div>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-7">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             {filteredListings.map((house) => {
               const waText = encodeURIComponent(
                 `Hi, I saw your vacant ${house.house_type} in ${house.location} on Vacant Houses Finder. Is it still available?`
@@ -319,10 +350,7 @@ export default function Home() {
               const waLink = ['https://wa.me', house.phone].join('/') + `?text=${waText}`;
 
               return (
-                <div
-                  key={house.id}
-                  className="bg-white rounded-2xl shadow-md overflow-hidden border border-slate-100 flex flex-col"
-                >
+                <div key={house.id} className="bg-white rounded-2xl shadow-md overflow-hidden border border-slate-200 flex flex-col">
                   {house.image_url ? (
                     <div
                       className="h-52 w-full bg-cover bg-center"
@@ -336,19 +364,19 @@ export default function Home() {
 
                   <div className="p-5 flex-1 flex flex-col justify-between">
                     <div>
-                      <div className="flex items-center justify-between gap-2">
+                      <div className="flex items-center justify-between gap-2 mb-2">
                         <span className="text-xs font-bold uppercase bg-emerald-100 text-emerald-800 px-2.5 py-1 rounded-full">
                           {house.house_type}
                         </span>
-                        <span className="text-emerald-700 font-extrabold text-base">
+                        <span className="text-emerald-700 font-extrabold text-lg">
                           KES {house.rent.toLocaleString()}/mo
                         </span>
                       </div>
-                      <h3 className="text-lg font-bold text-slate-900 mt-3">{house.title}</h3>
+                      <h3 className="text-lg font-bold text-slate-900">{house.title}</h3>
                       <p className="text-slate-500 text-sm mt-1">📍 {house.location}</p>
                     </div>
 
-                    <div className="mt-5 pt-4 border-t border-slate-100 flex flex-col gap-2">
+                    <div className="mt-5 flex flex-col gap-2">
                       <a
                         href={waLink}
                         target="_blank"
