@@ -178,14 +178,14 @@ export default function Home() {
                     KES {house.rent.toLocaleString()} / mo
                   </p>
                 </div>
-                <a
-                  href={`https://wa.me{house.phone}?text=Hi, I saw your vacant ${house.house_type} in ${house.location} on Vacant Houses Finder. Is it still available?`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="mt-4 block text-center bg-green-600 text-white py-2 rounded font-medium hover:bg-green-700"
-                >
-                  Chat on WhatsApp
-                </a>
+               <a
+                href={"https://wa.me" + house.phone + "?text=Hi, I saw your vacant " + house.house_type + " in " + house.location + " on Vacant Houses Finder. Is it still available?"}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="mt-4 block text-center bg-green-600 text-white py-2 rounded font-medium hover:bg-green-700"
+                 >
+                Chat on WhatsApp
+                 </a>
               </div>
             </div>
           ))}
