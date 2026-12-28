@@ -28,10 +28,10 @@ async function compressImage(file) {
 }
 
 const HERO_SLIDES = [
-  '/slides/images(4).jpg',
-  '/slides/images(5).jpg',
-  '/slides/images(6).jpg',
-  '/slides/images(7).jpg',
+  '/slides/images (4).jpg',
+  '/slides/images (5).jpg',
+  '/slides/images (6).jpg',
+  '/slides/images (7).jpg',
 ];
 export default function Home() {
   const [listings, setListings] = useState([]);
