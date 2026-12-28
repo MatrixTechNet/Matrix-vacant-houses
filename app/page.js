@@ -28,10 +28,10 @@ async function compressImage(file) {
 }
 
 const HERO_SLIDES = [
-  ['https://unsplash.com', 'photo-1545324418-cc1a3fa10c00?auto=format&fit=crop&w=1600&q=80'].join('/'),
-  ['https://unsplash.com', 'photo-1560448204-e02f11c3d0e2?auto=format&fit=crop&w=1600&q=80'].join('/'),
-  ['https://unsplash.com', 'photo-1512917774080-9991f1c4c750?auto=format&fit=crop&w=1600&q=80'].join('/'),
-  ['https://unsplash.com', 'photo-1600596542815-ffad4c1539a9?auto=format&fit=crop&w=1600&q=80'].join('/'),
+  'slides', 'images(4).jpg',
+  'slides', 'images(5).jpg',
+  'slides', 'images(6).jpg',
+  'slides', 'images(7).jpg',
 ];
 export default function Home() {
   const [listings, setListings] = useState([]);
